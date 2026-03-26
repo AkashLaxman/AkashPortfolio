@@ -345,11 +345,10 @@ function initFooterYear() {
 /* ====================================================
    11. CONTACT FORM — FormSubmit AJAX (direct inbox delivery)
    ==================================================== */
-const contactForm = document.getElementById("contactForm");
-let _formSubmitting = false; // prevents duplicate submissions
-
+// Empty spacing
 if (contactForm) {
   contactForm.addEventListener("submit", function (e) {
+    e.preventDefault(); // Prevent default submission
     // Basic validation
     let valid = true;
     const nameField = document.getElementById("contactName");
@@ -380,15 +379,10 @@ if (contactForm) {
     }
 
     if (!valid) {
-      e.preventDefault();
       return;
     }
 
-    // Update dynamic subject hidden field
-    const subjectEl = document.getElementById("_formSubject");
-    if (subjectEl) subjectEl.value = `Portfolio Contact from ${nameField.value.trim()}`;
-
-    // Show loading state (optional since it's about to redirect)
+    // Show loading state
     const submitBtn = document.getElementById("submitBtn");
     const submitText = document.getElementById("submitText");
     const submitSpinner = document.getElementById("submitSpinner");
@@ -396,6 +390,35 @@ if (contactForm) {
     if (submitBtn) submitBtn.disabled = true;
     if (submitText) submitText.style.display = "none";
     if (submitSpinner) submitSpinner.style.display = "inline-flex";
+
+    // Send silently via FormSubmit AJAX endpoint
+    fetch("https://formsubmit.co/ajax/akashlaxmanullagaddi@gmail.com", {
+        method: "POST",
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+            name: nameField.value.trim(),
+            email: emailField.value.trim(),
+            message: messageField.value.trim(),
+            _subject: "Portfolio Contact from " + nameField.value.trim()
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        showToast("success", "Message sent successfully! (Check inbox for activation if first time)");
+        contactForm.reset();
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitText) submitText.style.display = "inline";
+        if (submitSpinner) submitSpinner.style.display = "none";
+    })
+    .catch(error => {
+        showToast("error", "Failed to send message. Please try again later.");
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitText) submitText.style.display = "inline";
+        if (submitSpinner) submitSpinner.style.display = "none";
+    });
   });
 
   // Clear field error states as user types
@@ -498,3 +521,44 @@ function setHref(id, val) {
   const el = document.getElementById(id);
   if (el && val) el.href = val;
 }
+
+/* ====================================================
+   13. EMBEDDED RESUME DOWNLOADER (MOBILE SAFE)
+   ==================================================== */
+function downloadEmbeddedPDF(e) {
+    if (e) e.preventDefault();
+    if (typeof pdfBase64Data === 'undefined') {
+        alert('Resume data not found. Please try again or refresh.');
+        return;
+    }
+    
+    // Decode base64 to Blob
+    const byteCharacters = atob(pdfBase64Data);
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    const blob = new Blob([byteArray], {type: 'application/pdf'});
+    const url = URL.createObjectURL(blob);
+    
+    // Create an invisible link to trigger download natively
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = 'Akash-cv.pdf';
+    document.body.appendChild(a);
+    a.click();
+    
+    // Cleanup memory
+    setTimeout(() => {
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+    }, 1000);
+}
+
+const mainResumeBtn = document.getElementById('resumeDownloadBtn');
+if (mainResumeBtn) mainResumeBtn.addEventListener('click', downloadEmbeddedPDF);
+
+const sideResumeBtn = document.getElementById('mainResumeDownload');
+if (sideResumeBtn) sideResumeBtn.addEventListener('click', downloadEmbeddedPDF);
