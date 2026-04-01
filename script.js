@@ -8,22 +8,9 @@
 /* ====================================================
    1. EMAILJS CONFIGURATION
    Delivers messages directly to your email via Gmail APIs.
-   To make this work securely without any activation emails:
-   1. Create an account at https://www.emailjs.com/
-   2. Add a new Email Service (Gmail) -> gives you a Service ID
-   3. Create an Email Template -> gives you a Template ID
-   4. Get your Public Key from Account Settings (API Keys)
-   
-   Replace the placeholder strings below with those actual exact keys.
    ==================================================== */
-const EMAILJS_PUBLIC_KEY = "BVrz5fmfNDtYL2UFl";
-const EMAILJS_SERVICE_ID = "service_07frp9s";
-const EMAILJS_TEMPLATE_ID = "template_1vgop9g";
 
-// Initialize EmailJS immediately (if not just a placeholder)
-if (EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY" && typeof emailjs !== "undefined") {
-  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-}
+// Removed EmailJS initialization here; now handled with a fail-proof block in index.html.
 
 
 /* ====================================================
@@ -255,7 +242,7 @@ document.getElementById("backToTop")?.addEventListener("click", () => {
 /* ====================================================
    7. TYPING ANIMATION
    ==================================================== */
-const typedWords = ["Python Developer", "Gen AI Enthusiast", "AI/ML Learner", "Problem Solver"];
+const typedWords = ["Python Developer", "Gen AI Enthusiast", "Data Analytics Enthusiast", "Problem Solver"];
 let wordIndex = 0;
 let charIndex = 0;
 let isDeleting = false;
@@ -343,83 +330,50 @@ function initFooterYear() {
 }
 
 /* ====================================================
-   11. CONTACT FORM — FormSubmit AJAX (direct inbox delivery)
+   11. CONTACT FORM — Guaranteed Delivery via FormSubmit
    ==================================================== */
-// Empty spacing
+const contactForm = document.getElementById("contactForm");
 if (contactForm) {
-  contactForm.addEventListener("submit", function (e) {
-    e.preventDefault(); // Prevent default submission
-    // Basic validation
-    let valid = true;
-    const nameField = document.getElementById("contactName");
-    const emailField = document.getElementById("contactEmailInput");
-    const messageField = document.getElementById("contactMessage");
+  // Clear any existing attributes to prevent redirects
+  contactForm.removeAttribute("action");
+  contactForm.removeAttribute("method");
 
-    // Reset errors
-    document.querySelectorAll(".form-error").forEach(el => el.style.display = "none");
-    document.querySelectorAll(".form-group").forEach(el => el.classList.remove("invalid"));
+    contactForm.addEventListener("submit", function (e) {
+      e.preventDefault();
 
-    if (!nameField.value.trim() || nameField.value.trim().length < 2) {
-      nameField.closest(".form-group").classList.add("invalid");
-      document.getElementById("nameError").style.display = "block";
-      valid = false;
-    }
+      // Basic validation
+      let valid = true;
+      const nameField = document.getElementById("contactName");
+      const emailField = document.getElementById("contactEmailInput");
+      const messageField = document.getElementById("contactMessage");
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(emailField.value.trim())) {
-      emailField.closest(".form-group").classList.add("invalid");
-      document.getElementById("emailError").style.display = "block";
-      valid = false;
-    }
+      // Reset errors
+      document.querySelectorAll(".form-error").forEach(el => el.style.display = "none");
+      document.querySelectorAll(".form-group").forEach(el => el.classList.remove("invalid"));
 
-    if (!messageField.value.trim() || messageField.value.trim().length < 5) {
-      messageField.closest(".form-group").classList.add("invalid");
-      document.getElementById("messageError").style.display = "block";
-      valid = false;
-    }
+      if (!nameField.value.trim() || nameField.value.trim().length < 2) {
+        nameField.closest(".form-group").classList.add("invalid");
+        document.getElementById("nameError").style.display = "block";
+        valid = false;
+      }
 
-    if (!valid) {
-      return;
-    }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(emailField.value.trim())) {
+        emailField.closest(".form-group").classList.add("invalid");
+        document.getElementById("emailError").style.display = "block";
+        valid = false;
+      }
 
-    // Show loading state
-    const submitBtn = document.getElementById("submitBtn");
-    const submitText = document.getElementById("submitText");
-    const submitSpinner = document.getElementById("submitSpinner");
+      if (!messageField.value.trim() || messageField.value.trim().length < 5) {
+        messageField.closest(".form-group").classList.add("invalid");
+        document.getElementById("messageError").style.display = "block";
+        valid = false;
+      }
 
-    if (submitBtn) submitBtn.disabled = true;
-    if (submitText) submitText.style.display = "none";
-    if (submitSpinner) submitSpinner.style.display = "inline-flex";
-
-    // Send silently via FormSubmit AJAX endpoint
-    fetch("https://formsubmit.co/ajax/akashlaxmanullagaddi@gmail.com", {
-        method: "POST",
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-            name: nameField.value.trim(),
-            email: emailField.value.trim(),
-            message: messageField.value.trim(),
-            _subject: "Portfolio Contact from " + nameField.value.trim()
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        showToast("success", "Message sent successfully! (Check inbox for activation if first time)");
-        contactForm.reset();
-        if (submitBtn) submitBtn.disabled = false;
-        if (submitText) submitText.style.display = "inline";
-        if (submitSpinner) submitSpinner.style.display = "none";
-    })
-    .catch(error => {
-        showToast("error", "Failed to send message. Please try again later.");
-        if (submitBtn) submitBtn.disabled = false;
-        if (submitText) submitText.style.display = "inline";
-        if (submitSpinner) submitSpinner.style.display = "none";
+      // If NOT valid, stop
+      if (!valid) return;
+      // Submission is now handled by the fail-proof block in index.html for perfect library loading/initialization.
     });
-  });
 
   // Clear field error states as user types
   ["contactName", "contactEmailInput", "contactMessage"].forEach(id => {
@@ -445,19 +399,22 @@ function showToast(type, msg) {
 /** Default content — used when no localStorage data exists */
 const defaultCMS = {
   heroName: "Hi, I am Akash Laxman Ullagaddi",
-  heroIntro: "A passionate Engineering Student and Python Developer specializing in Generative AI and Analytics.",
+  heroIntro: "Python Developer specializing in Data Science, Gen AI, and Analytics.",
   profilePhoto: "assets/images/akash_profile.jpg",
   contactEmail: "akashlaxmanullagaddi@gmail.com",
   contactLocation: "Bengaluru, Karnataka, India",
   contactPhone: "Available on request",
-  project1Title: "AI Gym Assistant",
-  project1Desc: "An AI-powered coaching tool with real-time feedback, workout logging, and persistent user profiles. Built for professional athletes and gym enthusiasts.",
+  project1Title: "AI Smart Gym Assistant",
+  project1Desc: "Real-time workout monitoring and coaching feedback. Developed by Akash, Darshan, Jeevan, and Dhruv.",
   project1Demo: "",
-  project1Github: "https://github.com/AkashLaxman",
-  project2Title: "Python Programs",
-  project2Desc: "A comprehensive collection of Python scripts and logic puzzles, showcasing basic algorithms, data structures, and automation prototypes.",
-  project2Demo: "",
+  project1Github: "https://github.com/AkashLaxman/AI-Smart-Gym-Assistant",
+  project2Title: "ANN Churn Prediction",
+  project2Desc: "A TensorFlow-based Artificial Neural Network (ANN) to predict churn and retention with high precision.",
   project2Github: "https://github.com/AkashLaxman",
+  project3Title: "Python Scripts",
+  project3Desc: "A collection of professional automation tools for data cleaning and workflow optimization.",
+  project3Demo: "",
+  project3Github: "https://github.com/AkashLaxman",
 };
 
 /**
@@ -500,6 +457,11 @@ function loadCMSData() {
   setHref("project2-demo", data.project2Demo);
   setHref("project2-github", data.project2Github);
 
+  setText("project3-title", data.project3Title);
+  setText("project3-desc", data.project3Desc);
+  setHref("project3-demo", data.project3Demo);
+  setHref("project3-github", data.project3Github);
+
   // Contact
   const emailEl = document.getElementById("contactEmail");
   if (emailEl) {
@@ -522,43 +484,5 @@ function setHref(id, val) {
   if (el && val) el.href = val;
 }
 
-/* ====================================================
-   13. EMBEDDED RESUME DOWNLOADER (MOBILE SAFE)
-   ==================================================== */
-function downloadEmbeddedPDF(e) {
-    if (e) e.preventDefault();
-    if (typeof pdfBase64Data === 'undefined') {
-        alert('Resume data not found. Please try again or refresh.');
-        return;
-    }
-    
-    // Decode base64 to Blob
-    const byteCharacters = atob(pdfBase64Data);
-    const byteNumbers = new Array(byteCharacters.length);
-    for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
-    }
-    const byteArray = new Uint8Array(byteNumbers);
-    const blob = new Blob([byteArray], {type: 'application/pdf'});
-    const url = URL.createObjectURL(blob);
-    
-    // Create an invisible link to trigger download natively
-    const a = document.createElement('a');
-    a.style.display = 'none';
-    a.href = url;
-    a.download = 'Akash-cv.pdf';
-    document.body.appendChild(a);
-    a.click();
-    
-    // Cleanup memory
-    setTimeout(() => {
-        document.body.removeChild(a);
-        window.URL.revokeObjectURL(url);
-    }, 1000);
-}
 
-const mainResumeBtn = document.getElementById('resumeDownloadBtn');
-if (mainResumeBtn) mainResumeBtn.addEventListener('click', downloadEmbeddedPDF);
-
-const sideResumeBtn = document.getElementById('mainResumeDownload');
-if (sideResumeBtn) sideResumeBtn.addEventListener('click', downloadEmbeddedPDF);
+// Removed JavaScript resume interceptor to allow 100% native browser download reliability.
